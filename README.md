@@ -185,7 +185,7 @@ Run the automated API test suite:
 npm test
 ```
 
-The test suite currently contains 11 automated tests covering:
+The test suite currently contains 14 automated tests covering:
 
 - API availability.
 - Registration validation.
