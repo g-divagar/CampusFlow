@@ -1,0 +1,33 @@
+{
+  "name": "campusflow",
+  "version": "1.0.0",
+  "description": "Campus event management backend",
+  "main": "src/server.js",
+  "scripts": {
+  "start": "node src/server.js",
+  "dev": "nodemon src/server.js",
+  "test": "node --test"
+},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-sqlite": "^8.0.1-ea.0",
+    "@prisma/orm-target-sqlite": "^8.0.1-ea.0",
+    "@prisma/orm-toolchain": "~8.0.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "nodemon": "^3.1.15",
+    "prisma": "~8.0.1",
+    "supertest": "^7.3.2"
+  }
+}

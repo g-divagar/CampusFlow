@@ -1,0 +1,470 @@
+[
+  {
+    "id": "table.Event",
+    "label": "Create table Event",
+    "summary": "Creates table Event with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Event\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Event"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Event\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Event\"",
+        "sql": "CREATE TABLE \"Event\" (\n  \"capacity\" INTEGER NOT NULL,\n  \"category\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"date\" TEXT NOT NULL,\n  \"description\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"organizerId\" INTEGER NOT NULL,\n  \"status\" TEXT NOT NULL DEFAULT 'DRAFT',\n  \"title\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"venue\" TEXT NOT NULL,\n  FOREIGN KEY (\"organizerId\") REFERENCES \"User\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Event\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Event"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Event\""
+        }
+      },
+      {
+        "description": "verify table \"Event\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Event')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('Event') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('capacity', 'integer', 1, 0), ('category', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('date', 'text', 1, 0), ('description', 'text', 1, 0), ('id', 'integer', 0, 1), ('organizerId', 'integer', 1, 0), ('status', 'text', 1, 0), ('title', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('venue', 'text', 1, 0))) = 11"
+      }
+    ]
+  },
+  {
+    "id": "table.Registration",
+    "label": "Create table Registration",
+    "summary": "Creates table Registration with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Registration\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Registration"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Registration\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Registration\"",
+        "sql": "CREATE TABLE \"Registration\" (\n  \"eventId\" INTEGER NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"registeredAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"status\" TEXT NOT NULL DEFAULT 'REGISTERED',\n  \"studentId\" INTEGER NOT NULL,\n  UNIQUE (\"studentId\", \"eventId\"),\n  FOREIGN KEY (\"eventId\") REFERENCES \"Event\" (\"id\"),\n  FOREIGN KEY (\"studentId\") REFERENCES \"User\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Registration\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Registration"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Registration\""
+        }
+      },
+      {
+        "description": "verify table \"Registration\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Registration')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('Registration') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('eventId', 'integer', 1, 0), ('id', 'integer', 0, 1), ('registeredAt', 'text', 1, 0), ('status', 'text', 1, 0), ('studentId', 'integer', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.SavedEvent",
+    "label": "Create table SavedEvent",
+    "summary": "Creates table SavedEvent with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "SavedEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SavedEvent\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SavedEvent"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SavedEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SavedEvent\"",
+        "sql": "CREATE TABLE \"SavedEvent\" (\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"eventId\" INTEGER NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"studentId\" INTEGER NOT NULL,\n  UNIQUE (\"studentId\", \"eventId\"),\n  FOREIGN KEY (\"eventId\") REFERENCES \"Event\" (\"id\"),\n  FOREIGN KEY (\"studentId\") REFERENCES \"User\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SavedEvent\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "SavedEvent"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SavedEvent\""
+        }
+      },
+      {
+        "description": "verify table \"SavedEvent\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('SavedEvent')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('SavedEvent') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('eventId', 'integer', 1, 0), ('id', 'integer', 0, 1), ('studentId', 'integer', 1, 0))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table User",
+    "summary": "Creates table User with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "User"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"User\" (\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"email\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"password\" TEXT NOT NULL,\n  \"role\" TEXT NOT NULL DEFAULT 'STUDENT',\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"email\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "User"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      },
+      {
+        "description": "verify table \"User\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('User')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('User') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('email', 'text', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('password', 'text', 1, 0), ('role', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "index.Event.Event_organizerId_idx_17a44ca9",
+    "label": "Create index Event_organizerId_idx_17a44ca9 on Event",
+    "summary": "Creates index Event_organizerId_idx_17a44ca9 on Event",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Event_organizerId_idx_17a44ca9",
+        "table": "Event"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Event_organizerId_idx_17a44ca9\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Event_organizerId_idx_17a44ca9"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Event_organizerId_idx_17a44ca9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Event_organizerId_idx_17a44ca9\"",
+        "sql": "CREATE INDEX \"Event_organizerId_idx_17a44ca9\" ON \"Event\" (\"organizerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Event_organizerId_idx_17a44ca9\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Event_organizerId_idx_17a44ca9"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Event_organizerId_idx_17a44ca9\""
+        }
+      },
+      {
+        "description": "verify index \"Event_organizerId_idx_17a44ca9\" on \"Event\" covers (organizerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Event') WHERE name = 'Event_organizerId_idx_17a44ca9' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Event_organizerId_idx_17a44ca9') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Event_organizerId_idx_17a44ca9') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'organizerId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Registration.Registration_eventId_idx_6a266d47",
+    "label": "Create index Registration_eventId_idx_6a266d47 on Registration",
+    "summary": "Creates index Registration_eventId_idx_6a266d47 on Registration",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Registration_eventId_idx_6a266d47",
+        "table": "Registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Registration_eventId_idx_6a266d47\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registration_eventId_idx_6a266d47"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Registration_eventId_idx_6a266d47\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Registration_eventId_idx_6a266d47\"",
+        "sql": "CREATE INDEX \"Registration_eventId_idx_6a266d47\" ON \"Registration\" (\"eventId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Registration_eventId_idx_6a266d47\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registration_eventId_idx_6a266d47"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Registration_eventId_idx_6a266d47\""
+        }
+      },
+      {
+        "description": "verify index \"Registration_eventId_idx_6a266d47\" on \"Registration\" covers (eventId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Registration') WHERE name = 'Registration_eventId_idx_6a266d47' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Registration_eventId_idx_6a266d47') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Registration_eventId_idx_6a266d47') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'eventId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Registration.Registration_studentId_idx_bf255322",
+    "label": "Create index Registration_studentId_idx_bf255322 on Registration",
+    "summary": "Creates index Registration_studentId_idx_bf255322 on Registration",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Registration_studentId_idx_bf255322",
+        "table": "Registration"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Registration_studentId_idx_bf255322\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registration_studentId_idx_bf255322"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Registration_studentId_idx_bf255322\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Registration_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"Registration_studentId_idx_bf255322\" ON \"Registration\" (\"studentId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Registration_studentId_idx_bf255322\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registration_studentId_idx_bf255322"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Registration_studentId_idx_bf255322\""
+        }
+      },
+      {
+        "description": "verify index \"Registration_studentId_idx_bf255322\" on \"Registration\" covers (studentId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Registration') WHERE name = 'Registration_studentId_idx_bf255322' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Registration_studentId_idx_bf255322') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('Registration_studentId_idx_bf255322') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'studentId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.SavedEvent.SavedEvent_eventId_idx_6a266d47",
+    "label": "Create index SavedEvent_eventId_idx_6a266d47 on SavedEvent",
+    "summary": "Creates index SavedEvent_eventId_idx_6a266d47 on SavedEvent",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "SavedEvent_eventId_idx_6a266d47",
+        "table": "SavedEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SavedEvent_eventId_idx_6a266d47\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SavedEvent_eventId_idx_6a266d47"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SavedEvent_eventId_idx_6a266d47\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SavedEvent_eventId_idx_6a266d47\"",
+        "sql": "CREATE INDEX \"SavedEvent_eventId_idx_6a266d47\" ON \"SavedEvent\" (\"eventId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SavedEvent_eventId_idx_6a266d47\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SavedEvent_eventId_idx_6a266d47"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"SavedEvent_eventId_idx_6a266d47\""
+        }
+      },
+      {
+        "description": "verify index \"SavedEvent_eventId_idx_6a266d47\" on \"SavedEvent\" covers (eventId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('SavedEvent') WHERE name = 'SavedEvent_eventId_idx_6a266d47' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SavedEvent_eventId_idx_6a266d47') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SavedEvent_eventId_idx_6a266d47') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'eventId', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.SavedEvent.SavedEvent_studentId_idx_bf255322",
+    "label": "Create index SavedEvent_studentId_idx_bf255322 on SavedEvent",
+    "summary": "Creates index SavedEvent_studentId_idx_bf255322 on SavedEvent",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "SavedEvent_studentId_idx_bf255322",
+        "table": "SavedEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SavedEvent_studentId_idx_bf255322\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SavedEvent_studentId_idx_bf255322"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SavedEvent_studentId_idx_bf255322\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SavedEvent_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"SavedEvent_studentId_idx_bf255322\" ON \"SavedEvent\" (\"studentId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SavedEvent_studentId_idx_bf255322\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "SavedEvent_studentId_idx_bf255322"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"SavedEvent_studentId_idx_bf255322\""
+        }
+      },
+      {
+        "description": "verify index \"SavedEvent_studentId_idx_bf255322\" on \"SavedEvent\" covers (studentId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('SavedEvent') WHERE name = 'SavedEvent_studentId_idx_bf255322' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SavedEvent_studentId_idx_bf255322') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('SavedEvent_studentId_idx_bf255322') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'studentId', 0))) = 1"
+      }
+    ]
+  }
+]
