@@ -55,7 +55,7 @@ router.post(
                 .all();
 
             if (registrations.length >= event.capacity) {
-                return res.status(400).json({
+                return res.status(409).json({
                     success: false,
                     message: "Event is full"
                 });

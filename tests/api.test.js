@@ -456,3 +456,187 @@ test("Student should be able to view saved events", async () => {
     assert.equal(response.body.success, true);
     assert.equal(response.body.count, 1);
 });
+
+test("Organizer should not be able to modify another organizer's event", async () => {
+    const suffix = Date.now();
+
+    const registerAndLogin = async (name, email) => {
+        await request(app)
+            .post("/api/auth/register")
+            .send({
+                name,
+                email,
+                password: "organizer123",
+                role: "ORGANIZER"
+            });
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({ email, password: "organizer123" });
+
+        return response.body.token;
+    };
+
+    const token1 = await registerAndLogin(
+        "Organizer One",
+        `owner-one-${suffix}@test.com`
+    );
+
+    const token2 = await registerAndLogin(
+        "Organizer Two",
+        `owner-two-${suffix}@test.com`
+    );
+
+    const eventResponse = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${token1}`)
+        .send({
+            title: "Ownership Test Event",
+            description: "Testing event ownership",
+            category: "Technical",
+            venue: "VIT Vellore",
+            date: "2027-08-15T09:00:00.000Z",
+            capacity: 50
+        });
+
+    const eventId = eventResponse.body.event.id;
+
+    const response = await request(app)
+        .patch(`/api/events/${eventId}`)
+        .set("Authorization", `Bearer ${token2}`)
+        .send({ title: "Unauthorized Update" });
+
+    assert.equal(response.status, 403);
+});
+
+test("Event capacity should not be exceeded", async () => {
+    const suffix = Date.now();
+
+    const registerAndLogin = async (name, email, role) => {
+        await request(app)
+            .post("/api/auth/register")
+            .send({
+                name,
+                email,
+                password: "test123",
+                role
+            });
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({ email, password: "test123" });
+
+        return response.body.token;
+    };
+
+    const organizerToken = await registerAndLogin(
+        "Capacity Organizer",
+        `capacity-org-${suffix}@test.com`,
+        "ORGANIZER"
+    );
+
+    const studentToken1 = await registerAndLogin(
+        "Capacity Student One",
+        `capacity-one-${suffix}@test.com`,
+        "STUDENT"
+    );
+
+    const studentToken2 = await registerAndLogin(
+        "Capacity Student Two",
+        `capacity-two-${suffix}@test.com`,
+        "STUDENT"
+    );
+
+    const eventResponse = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${organizerToken}`)
+        .send({
+            title: "Limited Capacity Workshop",
+            description: "Only one participant can register",
+            category: "Technical",
+            venue: "VIT Vellore",
+            date: "2027-09-15T09:00:00.000Z",
+            capacity: 1
+        });
+
+    const eventId = eventResponse.body.event.id;
+
+    await request(app)
+        .patch(`/api/events/${eventId}/publish`)
+        .set("Authorization", `Bearer ${organizerToken}`);
+
+    const firstRegistration = await request(app)
+        .post(`/api/registrations/${eventId}`)
+        .set("Authorization", `Bearer ${studentToken1}`);
+
+    const secondRegistration = await request(app)
+        .post(`/api/registrations/${eventId}`)
+        .set("Authorization", `Bearer ${studentToken2}`);
+
+    assert.equal(firstRegistration.status, 201);
+    assert.equal(secondRegistration.status, 409);
+});
+
+test("Student should be able to cancel an event registration", async () => {
+    const suffix = Date.now();
+
+    const registerAndLogin = async (name, email, role) => {
+        await request(app)
+            .post("/api/auth/register")
+            .send({
+                name,
+                email,
+                password: "test123",
+                role
+            });
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({ email, password: "test123" });
+
+        return response.body.token;
+    };
+
+    const organizerToken = await registerAndLogin(
+        "Cancellation Organizer",
+        `cancel-org-${suffix}@test.com`,
+        "ORGANIZER"
+    );
+
+    const studentToken = await registerAndLogin(
+        "Cancellation Student",
+        `cancel-student-${suffix}@test.com`,
+        "STUDENT"
+    );
+
+    const eventResponse = await request(app)
+        .post("/api/events")
+        .set("Authorization", `Bearer ${organizerToken}`)
+        .send({
+            title: "Cancellation Test Workshop",
+            description: "Testing registration cancellation",
+            category: "Technical",
+            venue: "VIT Vellore",
+            date: "2027-10-15T09:00:00.000Z",
+            capacity: 50
+        });
+
+    const eventId = eventResponse.body.event.id;
+
+    await request(app)
+        .patch(`/api/events/${eventId}/publish`)
+        .set("Authorization", `Bearer ${organizerToken}`);
+
+    const registrationResponse = await request(app)
+        .post(`/api/registrations/${eventId}`)
+        .set("Authorization", `Bearer ${studentToken}`);
+
+    assert.equal(registrationResponse.status, 201);
+
+    const cancelResponse = await request(app)
+        .patch(`/api/registrations/${eventId}/cancel`)
+        .set("Authorization", `Bearer ${studentToken}`);
+
+    assert.equal(cancelResponse.status, 200);
+    assert.equal(cancelResponse.body.success, true);
+});
